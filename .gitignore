@@ -1,0 +1,7 @@
+node_modules/
+work/
+*.log
+*.tsbuildinfo
+.env*
+.DS_Store
+*.yuli
