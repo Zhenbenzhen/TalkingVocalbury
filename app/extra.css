@@ -1,0 +1,377 @@
+.learn {
+  padding-top: clamp(18px, calc(14svh - 84px), 76px);
+}
+.learn .progress {
+  margin: 0 2px 3px;
+}
+.progress button.counter {
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #55534e;
+  min-height: 42px;
+}
+.progress .counter svg {
+  margin-left: 6px;
+  color: #444339;
+}
+.counter .track {
+  width: clamp(74px, 8vw, 124px);
+  margin-right: 6px;
+}
+.studyActions {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  font-size: 0.92rem;
+  margin: 0 3px 15px;
+  color: #68665c;
+}
+.studyActions button {
+  min-height: 39px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.studyActions button:first-child {
+  margin-right: auto;
+}
+.kept {
+  color: #a45124;
+}
+.segments,
+.quick,
+.planTitle,
+.actions,
+.dayFilter,
+.mix,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+.segments {
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: #f1efe8;
+  margin-bottom: 20px;
+  border-radius: 17px;
+  gap: 2px;
+}
+.segments button,
+.quick button {
+  flex: 1;
+  border-radius: 12px;
+  min-height: 42px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.segments button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 2px 5px #48300510;
+  color: var(--ink);
+}
+.actions,
+.pager {
+  min-height: 44px;
+  margin: 14px 0;
+  font-size: 0.93rem;
+}
+.actions button,
+.pager button,
+.plain,
+.dayFilter button {
+  min-height: 42px;
+  font-weight: 600;
+}
+.actions span,
+.line .item > small,
+.serial,
+.dayFilter,
+.planTitle span {
+  font-size: 0.88rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.actions span {
+  margin-right: auto;
+}
+.actions button:not(.yellow) {
+  padding: 0 8px;
+}
+.item .serial {
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.item {
+  padding-right: 8px;
+}
+.line.row {
+  padding: 16px 22px;
+  width: 100%;
+}
+.line.here {
+  background: #fff7d8;
+}
+.line .plain {
+  margin: 0 14px;
+  padding: 0 10px;
+  color: #7b4d00;
+}
+.noRows {
+  padding: 40px 24px;
+  font-size: 0.96rem;
+  color: #6b685e;
+  text-align: center;
+}
+.plan input[type="range"] {
+  display: block;
+  accent-color: #e6aa05;
+  width: 100%;
+  height: 36px;
+  cursor: pointer;
+}
+.quick {
+  margin: 12px 0 26px;
+}
+.quick button {
+  min-height: 39px;
+  background: #f6f5f1;
+  font-weight: 600;
+}
+.quick button[aria-pressed="true"] {
+  background: #ffedab;
+  color: #333022;
+}
+.mix {
+  background: #fff8dc;
+  margin: 15px 0 20px;
+  padding: 16px 9%;
+  font-size: 0.97rem;
+  border-radius: 16px;
+}
+.mix b {
+  font-size: 1.2rem;
+}
+.pager input {
+  width: 64px;
+  margin: 0;
+  display: inline-block;
+  padding: 7px;
+  text-align: center;
+  font-size: 16px;
+  background: white;
+}
+.pager {
+  color: #55534e;
+}
+.pager button:disabled {
+  opacity: 0.45;
+}
+.dayFilter label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 450;
+}
+.dayFilter input {
+  padding: 7px;
+  font-size: 16px;
+  width: auto;
+  background: #fff;
+  margin: 0;
+}
+.section form label + label {
+  margin-top: 16px;
+}
+.plan .full {
+  margin-top: 4px;
+}
+@media (hover: hover) {
+  .studyActions button:hover,
+  .progress button:hover,
+  .actions button:hover,
+  .segments button:hover,
+  .line.row:hover,
+  .pager button:not(:disabled):hover {
+    color: #906400;
+  }
+}
+@media (max-height: 790px) and (min-width: 701px) {
+  .learn {
+    padding-top: 10px;
+    --card: clamp(310px, 49svh, 396px);
+  }
+  .controls {
+    margin-top: 26px;
+  }
+  .studyActions {
+    margin-bottom: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .learn {
+    padding-top: clamp(4px, 1svh, 18px);
+    --card: clamp(
+      312px,
+      calc(
+        100svh - 437px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+      ),
+      465px
+    );
+  }
+  .studyActions {
+    gap: 12px;
+    font-size: 0.86rem;
+    margin: 0 1px 10px;
+  }
+  .studyActions button {
+    min-height: 39px;
+    gap: 4px;
+  }
+  .progress .counter .track {
+    display: none;
+  }
+  .progress button.counter {
+    font-size: 0.875rem;
+    gap: 5px;
+  }
+  .counter > span:last-child {
+    font-weight: 600;
+  }
+  .learn .progress {
+    gap: 4px;
+    margin: 0;
+  }
+  .controls {
+    margin-top: clamp(22px, 4svh, 40px);
+  }
+  .segments {
+    border-radius: 14px;
+    padding: 4px;
+    gap: 1px;
+  }
+  .segments button {
+    font-size: 0.9rem;
+    min-height: 40px;
+  }
+  .planTitle span,
+  .actions span,
+  .line .item > small {
+    font-size: 0.83rem;
+  }
+  .line .item {
+    padding: 12px 8px 12px 14px;
+    gap: 9px;
+  }
+  .line .icon {
+    margin-right: 4px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .actions .small {
+    padding: 0 12px;
+  }
+  .line .plain {
+    margin: 0 5px;
+  }
+  .details small {
+    font-size: 0.835rem;
+  }
+  .planTitle strong {
+    overflow-wrap: anywhere;
+  }
+  .planTitle span {
+    max-width: 60%;
+    text-align: right;
+  }
+  .mix {
+    padding: 12px 6%;
+  }
+  .studyActions:has(button:nth-child(4)) {
+    gap: 6px;
+    font-size: 0.82rem;
+  }
+  .studyActions:has(button:nth-child(4)) button:not(:first-child) svg {
+    display: none;
+  }
+  .learn .progress button strong {
+    font-size: 1rem;
+  }
+  .bar .profile span {
+    max-width: 110px;
+  }
+}
+@media (max-height: 750px) and (max-width: 700px) {
+  .learn {
+    --card: clamp(
+      280px,
+      calc(
+        100svh - 356px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+      ),
+      372px
+    );
+    --field: 48px;
+    --pad: 38px;
+    --art: calc(var(--card) * 0.335);
+    padding-top: 1px;
+  }
+  .studyActions {
+    margin-bottom: 5px;
+  }
+  .controls {
+    margin-top: 23px;
+  }
+  .prompt .art {
+    margin-bottom: 6px;
+  }
+}
+@media (max-height: 625px) and (max-width: 700px) {
+  .learn {
+    --card: clamp(270px, calc(100svh - 290px), 337px);
+  }
+  .studyActions {
+    margin-bottom: 1px;
+  }
+  .reading .art {
+    height: 90px;
+  }
+  .bar .profile span {
+    max-width: 60px;
+  }
+}
+@media (max-width: 365px) {
+  .studyActions {
+    font-size: 0.8rem;
+    gap: 8px;
+  }
+  .studyActions button {
+    gap: 3px;
+  }
+  .studyActions button svg {
+    width: 15px;
+  }
+  .progress button.counter {
+    font-size: 0.81rem;
+  }
+  .learn .progress button strong {
+    font-size: 0.91rem;
+  }
+  .segments button {
+    font-size: 0.82rem;
+  }
+  .actions .small {
+    font-size: 0.85rem;
+    padding: 0 10px;
+  }
+  .studyActions:has(button:nth-child(4)) button svg {
+    display: none;
+  }
+  .prompt h1 {
+    font-size: 1.28rem;
+  }
+  .counter b {
+    font-size: 0.9rem;
+  }
+}
