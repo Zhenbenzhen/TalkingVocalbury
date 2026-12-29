@@ -1,3 +1,4 @@
+import { cancelVoice } from "./speech";
 import { useEffect, useRef, useState } from "react";
 import {
   ListChecks,
@@ -173,7 +174,7 @@ export function Practice({
   }
   function proceed() {
     if (locked) return;
-    window.speechSynthesis?.cancel();
+    cancelVoice();
     field.current?.blur();
     move(true);
     nudge(0);
@@ -410,12 +411,23 @@ export function Practice({
         ) : (
           <div className="micSlot">
             <Recorder
+              candidates={words.map((item) => item.w)}
+              targetWord={word.w}
               key={at}
               value={input}
               active={active}
               setActive={setActive}
               disabled={changed}
-              onResult={grade}
+              onResult={(value) => {
+                if (submit || matches(value, word)) {
+                  grade(value);
+                  return;
+                }
+                setInput(value);
+                judge("");
+                type(false);
+                note("识别结果不符，可重读或点输入框修改。");
+              }}
               message={feedback}
               submit={submit}
               onPartial={(s) => {

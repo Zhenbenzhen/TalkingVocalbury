@@ -1,3 +1,4 @@
+import { pronounce, cancelVoice } from "./speech";
 import { useState, useEffect, useRef } from "react";
 import {
   Layers,
@@ -72,16 +73,15 @@ export default function Study() {
     [mode, setMode] = useState<"study" | "quiz">("study");
   const [toast, show] = useState(""),
     removed = useRemoval();
-  const t = useRef(0),
-    voice = useRef<SpeechSynthesisUtterance | null>(null);
+  const t = useRef(0);
   function notify(s: string) {
     show(s);
     clearTimeout(t.current);
     t.current = window.setTimeout(() => show(""), 3300);
   }
   function go(v: View) {
-    window.speechSynthesis?.cancel();
-    voice.current = null;
+    cancelVoice();
+
     if (v === "study" || v === "quiz") setMode(v);
 
     viewAs(v);
@@ -90,31 +90,13 @@ export default function Study() {
   }
   useEffect(
     () => () => {
-      window.speechSynthesis?.cancel();
+      cancelVoice();
       clearTimeout(t.current);
     },
     [],
   );
   function say(w: string, slow = false) {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      notify("请检查浏览器的英语朗读功能。");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(w);
-    u.lang = "en-US";
-    u.rate = slow ? 0.58 : 0.92;
-    const list = speechSynthesis.getVoices(),
-      en =
-        list.find((v) => v.lang.replace("_", "-") === "en-US") ||
-        list.find((v) => v.lang.startsWith("en"));
-    if (en) u.voice = en;
-    voice.current = u;
-    u.onerror = (e) => {
-      if (voice.current === u && !["canceled", "interrupted"].includes(e.error))
-        notify("请检查设备的英语语音包。");
-    };
-    speechSynthesis.speak(u);
+    pronounce(w, slow, notify);
   }
   if (blocked)
     return (
@@ -304,7 +286,11 @@ export default function Study() {
               choose={() => go("books")}
               open={() => go("group")}
             />
-            <div className="studyActions">
+            <div
+              className={
+                "studyActions" + (manual || r.mode === "extra" ? " four" : "")
+              }
+            >
               <button onClick={() => go("plan")} aria-label="每日计划">
                 <CalendarRange size={17} />
                 计划 {done.total}/{p.goal}

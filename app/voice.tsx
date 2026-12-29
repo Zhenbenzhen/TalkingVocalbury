@@ -1,3 +1,14 @@
+import {
+  cancelVoice,
+  prepareGroup,
+  decode,
+  useLocal,
+  canRunLocal,
+  rememberFailedService,
+  speechKey,
+} from "./speech";
+import { Utterance } from "./samples";
+import { normalize } from "./model";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Minus, Square, Check, ChevronsUp } from "lucide-react";
 
@@ -12,6 +23,11 @@ export function Glow({ active }: { active: boolean }) {
       w = 0,
       h = 0,
       perimeter = 0;
+    if (
+      typeof SVGPathElement === "undefined" ||
+      !SVGPathElement.prototype.getTotalLength
+    )
+      return;
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     let pts: DOMPoint[] = [];
     const size = () => {
@@ -80,8 +96,9 @@ export function Glow({ active }: { active: boolean }) {
         path.getPointAtLength((i * perimeter) / n),
       );
     };
-    const ro = new ResizeObserver(size);
-    ro.observe(c);
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(size) : null;
+    ro?.observe(c);
     size();
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h);
@@ -119,7 +136,7 @@ export function Glow({ active }: { active: boolean }) {
       cancelAnimationFrame(frame);
     }
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [active]);
@@ -252,6 +269,8 @@ function wave(
   g.restore();
 }
 type Props = {
+  candidates: string[];
+  targetWord: string;
   value: string;
   active: boolean;
   setActive: (v: boolean) => void;
@@ -263,6 +282,8 @@ type Props = {
   label?: string;
 };
 export function Recorder({
+  candidates,
+  targetWord,
   value,
   active,
   setActive,
@@ -276,7 +297,8 @@ export function Recorder({
   const [wide, expand] = useState(false);
   const [state, status] = useState("正在连接麦克风");
   const [seconds, showTime] = useState(0);
-  const [localOnly, local] = useState(false);
+  const [hint, setHint] = useState("");
+  const [analyzing, analyze] = useState(false);
   const [clip, setClip] = useState("");
   const audio = useRef<HTMLAudioElement>(null);
   const bars = useRef<HTMLCanvasElement>(null);
@@ -305,7 +327,7 @@ export function Recorder({
     const win = window as SpeechWindow;
     const Engine = win.SpeechRecognition || win.webkitSpeechRecognition;
     const Audio = window.AudioContext || win.webkitAudioContext;
-    window.speechSynthesis?.cancel();
+    cancelVoice();
     audio.current?.pause();
     setClip("");
     const ticket = ++sequence.current;
@@ -334,6 +356,34 @@ export function Recorder({
     const samples = new Uint8Array(1024),
       history = Array<number>(43).fill(0);
     const chunks: Blob[] = [];
+    const list = candidates.map(speechKey),
+      expected = speechKey(targetWord),
+      buffer = new Utterance();
+    let processor: ScriptProcessorNode | undefined,
+      localMode = useLocal() || !Engine,
+      prepared: ReturnType<typeof prepareGroup> | undefined,
+      classifying = false;
+    function prepare() {
+      if (!prepared) prepared = prepareGroup(list);
+      return prepared;
+    }
+    function switchToLocal() {
+      localMode = true;
+      if (processor && canRunLocal()) {
+        status("本地识别");
+        setHint("请读一个英文单词");
+        void prepare().then((v) => {
+          if (!done && !v) {
+            setHint("识别包加载失败，可结束后回听");
+            error = "本地识别包未加载，请联网重试。";
+          }
+        });
+      } else {
+        status("跟读录音");
+        setHint("暂时无法转写，结束后可回听");
+      }
+    }
+
     let level = 0,
       maximum = 0;
     function paint(now: number) {
@@ -369,6 +419,21 @@ export function Recorder({
     }
     function finish(discard = false) {
       if (done) return;
+      if (discard) last = "";
+      const signal =
+        !discard &&
+        processor &&
+        canRunLocal() &&
+        normalize(last) !== normalize(targetWord)
+          ? buffer.extract()
+          : null;
+      if (processor) {
+        processor.onaudioprocess = null;
+        try {
+          processor.disconnect();
+        } catch {}
+      }
+
       done = true;
       clearTimeout(timeout);
       clearTimeout(cutoff);
@@ -385,12 +450,68 @@ export function Recorder({
       } catch {}
       mic?.getTracks().forEach((track) => track.stop());
       if (ctx) void ctx.close().catch(() => {});
+
       stop.current = null;
       if (discard) return;
-      expand(false);
-      recent.current.setActive(false);
-      if (last) recent.current.onResult(last);
-      else recent.current.message(error || errors["no-speech"]);
+      const deliver = () => {
+        if (sequence.current !== ticket) return;
+        classifying = false;
+        stop.current = null;
+        expand(false);
+        recent.current.setActive(false);
+        if (last) recent.current.onResult(last);
+        else {
+          recent.current.onPartial("");
+          recent.current.message(error || errors["no-speech"]);
+        }
+      };
+      if (!signal) {
+        if (localMode && processor && !last && !error)
+          error = errors["no-speech"];
+        deliver();
+        return;
+      }
+      classifying = true;
+      analyze(true);
+      status("正在识别");
+      setHint("本地分析中…");
+      stop.current = (discard) => {
+        if (!classifying) return;
+        classifying = false;
+        stop.current = null;
+        sequence.current++;
+        if (!discard) {
+          expand(false);
+          recent.current.setActive(false);
+          recent.current.onPartial("");
+          recent.current.message("已取消识别");
+        }
+      };
+      const waiting = window.setTimeout(() => {
+        if (sequence.current === ticket && classifying)
+          setHint("首次加载英语识别包，请稍候…");
+      }, 900);
+      void (async () => {
+        try {
+          const known = await prepare();
+          if (sequence.current !== ticket || !classifying) return;
+          if (!known) throw Error();
+          if (!known.includes(expected)) {
+            error = "本地词典没有这个读音，请用键盘输入。";
+            return;
+          }
+          const names = await decode(list, signal);
+          if (names.includes(expected)) last = targetWord;
+          else if (!last)
+            last = names.find((s) => list.includes(s)) || names[0] || "";
+          if (!last) error = errors["no-speech"];
+        } catch {
+          if (!last) error = "识别包未加载，请联网重试。";
+        } finally {
+          clearTimeout(waiting);
+          deliver();
+        }
+      })();
     }
     function end(discard = false) {
       if (discard) {
@@ -420,9 +541,8 @@ export function Recorder({
         return;
       }
       // A speech service can be absent or offline while the microphone still works.
-      local(true);
-      status("跟读录音");
-      if (!recorder) finish();
+      switchToLocal();
+      if (!recorder && !processor) finish();
     }
     function recognize(track?: MediaStreamTrack) {
       if (done) return;
@@ -441,13 +561,19 @@ export function Recorder({
       engine.lang = "en-US";
       engine.interimResults = true;
       engine.continuous = false;
-      engine.maxAlternatives = 1;
+      engine.maxAlternatives = 5;
       engine.onstart = clock;
       engine.onresult = (e) => {
         if (done || !e.results.length) return;
         const res = e.results[e.results.length - 1];
         if (!res[0]) return;
-        last = res[0].transcript.trim();
+        const choices = Array.from(res)
+          .map((item) => item.transcript.trim())
+          .filter(Boolean);
+        last =
+          choices.find((s) => normalize(s) === normalize(targetWord)) ||
+          choices[0] ||
+          "";
         recent.current.onPartial(last);
         if (res.isFinal && last) {
           canRecognize = false;
@@ -463,6 +589,12 @@ export function Recorder({
       };
       engine.onerror = (e) => {
         if (done || !canRecognize) return;
+        if (
+          ["network", "service-not-allowed", "language-not-supported"].includes(
+            e.error,
+          )
+        )
+          rememberFailedService();
         unavailable(errors[e.error] || "无法转写，请用键盘听写。");
       };
       canRecognize = true;
@@ -478,8 +610,9 @@ export function Recorder({
       }
     }
     stop.current = end;
+    analyze(false);
     showTime(0);
-    local(false);
+    setHint("");
     status("正在连接麦克风");
     onPartial("");
     message("");
@@ -531,6 +664,19 @@ export function Recorder({
             silent.gain.value = 0;
             analyser.connect(silent);
             silent.connect(ctx.destination);
+            if (ctx.createScriptProcessor && canRunLocal()) {
+              processor = ctx.createScriptProcessor(2048, 1, 1);
+              processor.onaudioprocess = (e) => {
+                if (done || stopping) return;
+                const finished = buffer.push(
+                  e.inputBuffer.getChannelData(0),
+                  e.inputBuffer.sampleRate,
+                );
+                if (finished && (localMode || buffer.size >= 16000 * 16)) end();
+              };
+              source.connect(processor);
+              processor.connect(silent);
+            }
             if (ctx.state !== "running") void ctx.resume().catch(() => {});
           } catch {
             analyser = undefined;
@@ -554,7 +700,9 @@ export function Recorder({
           } catch {
             recorder = undefined;
           }
-        recognize(track);
+        if (localMode && processor && canRunLocal()) {
+          switchToLocal();
+        } else recognize(track);
       })
       .catch((e) => {
         error =
@@ -606,17 +754,15 @@ export function Recorder({
             <span className="time">{time(seconds)}</span>
             {!wide && <ChevronsUp size={14} />}
           </button>
-          <span className="interim">
-            {localOnly ? "暂时无法转写，结束后可回听" : value || "说出英文单词"}
-          </span>
+          <span className="interim">{hint || value || "说出英文单词"}</span>
           <button
             className="stop"
-            aria-label="停止录音并识别"
+            aria-label={analyzing ? "取消识别" : "停止录音并识别"}
             onClick={() => stop.current?.(false)}
             disabled={!active}
           >
             <Square fill="currentColor" strokeWidth={3} size={14} />
-            <span>结束录音</span>
+            <span>{analyzing ? "取消识别" : "结束录音"}</span>
           </button>
         </div>
       </div>

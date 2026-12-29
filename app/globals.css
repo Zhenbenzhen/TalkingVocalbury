@@ -1,3 +1,13 @@
+html {
+  --view-unit: 1vh;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports (height: 1svh) {
+  html {
+    --view-unit: 1svh;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -89,11 +99,12 @@ h2 {
 header {
   background: #fffefa;
   border-bottom: 1px solid #eeece5;
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .bar {
   height: var(--head);
-  width: min(1144px, 91%);
+  width: 91%;
+  max-width: 1144px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -154,21 +165,23 @@ nav button[aria-current] {
   max-width: 118px;
 }
 main {
+  overflow: hidden;
   overflow: clip;
-  min-height: calc(100svh - var(--head) - 1px);
-  padding-bottom: max(40px, env(safe-area-inset-bottom));
+  min-height: calc(calc(var(--view-unit) * 100) - var(--head) - 1px);
+  padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
 }
 .learn,
 .section {
   margin: auto;
-  width: min(674px, calc(100% - 42px));
-  --card: clamp(406px, 51svh, 492px);
-  --art: clamp(150px, 20svh, 194px);
+  width: calc(100% - 42px);
+  max-width: 674px;
+  --card: clamp(406px, calc(var(--view-unit) * 51), 492px);
+  --art: clamp(150px, calc(var(--view-unit) * 20), 194px);
   --field: 60px;
-  --pad: clamp(37px, 5svh, 52px);
+  --pad: clamp(37px, calc(var(--view-unit) * 5), 52px);
 }
 .learn {
-  padding-top: clamp(36px, calc(16svh - 77px), 97px);
+  padding-top: clamp(36px, calc(calc(var(--view-unit) * 16) - 77px), 97px);
 }
 .progress,
 .head,
@@ -181,7 +194,7 @@ main {
   justify-content: space-between;
 }
 .progress {
-  margin: 0 5px clamp(17px, 2.4svh, 26px);
+  margin: 0 5px clamp(17px, calc(var(--view-unit) * 2.4), 26px);
   gap: 12px;
   min-height: 38px;
 }
@@ -252,7 +265,9 @@ main {
 }
 .sheet {
   position: absolute;
-  inset: 0 0 auto;
+  left: 0;
+  right: 0;
+  top: 0;
   height: var(--card);
   transform-origin: center bottom;
   user-select: none;
@@ -392,7 +407,10 @@ main {
 }
 .prompt {
   position: absolute;
-  inset: 5% 5% calc(var(--field) + var(--pad) + 5%) 5%;
+  left: 5%;
+  right: 5%;
+  top: 5%;
+  bottom: calc(var(--field) + var(--pad) + 5%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,7 +421,7 @@ main {
   display: block;
   height: var(--art);
   width: 100%;
-  margin-bottom: clamp(14px, 2svh, 24px);
+  margin-bottom: clamp(14px, calc(var(--view-unit) * 2), 24px);
   min-height: 70px;
   flex: 0 1 auto;
 }
@@ -572,7 +590,7 @@ main {
   grid-template-columns: 1fr 164px 1fr;
   max-width: 538px;
   gap: 10px;
-  margin: clamp(35px, 5.6svh, 64px) auto 0;
+  margin: clamp(35px, calc(var(--view-unit) * 5.6), 64px) auto 0;
   align-items: center;
   height: 56px;
   z-index: 5;
@@ -670,13 +688,17 @@ main {
   visibility: hidden;
 }
 .island.wide {
-  width: min(308px, calc(100vw - 12px));
+  width: 308px;
+  max-width: calc(100vw - 12px);
   height: 248px;
   transition-delay: 0s, 0.08s, 0s, 0s;
 }
 .recordBody {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
   transition: opacity 0.24s;
 }
 .time {
@@ -800,8 +822,9 @@ main {
 }
 
 .section {
-  width: min(804px, calc(100% - 42px));
-  padding-top: clamp(32px, 7svh, 72px);
+  width: calc(100% - 42px);
+  max-width: 804px;
+  padding-top: clamp(32px, calc(var(--view-unit) * 7), 72px);
 }
 .narrow {
   max-width: 650px;
@@ -1191,8 +1214,8 @@ textarea {
   }
   .learn {
     padding-top: 24px;
-    --card: clamp(336px, 53svh, 398px);
-    --art: clamp(112px, 19svh, 147px);
+    --card: clamp(336px, calc(var(--view-unit) * 53), 398px);
+    --art: clamp(112px, calc(var(--view-unit) * 19), 147px);
     --pad: 36px;
     --field: 54px;
   }
@@ -1246,7 +1269,7 @@ textarea {
     background: #fffefa;
     gap: 0;
     justify-content: space-around;
-    padding: 5px 3% calc(5px + env(safe-area-inset-bottom));
+    padding: 5px 3% calc(5px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid #eae9e3;
   }
   nav button {
@@ -1269,7 +1292,7 @@ textarea {
     width: 23px;
   }
   main {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
   .learn,
   .section {
@@ -1280,14 +1303,15 @@ textarea {
     --card: clamp(
       340px,
       calc(
-        100svh - 408px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+        calc(var(--view-unit) * 100) - 408px -
+          env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)
       ),
       472px
     );
     --pad: 42px;
     --art: clamp(112px, calc(var(--card) * 0.382), 174px);
     --field: 54px;
-    padding-top: clamp(15px, 3.25svh, 36px);
+    padding-top: clamp(15px, calc(var(--view-unit) * 3.25), 36px);
   }
   .progress {
     margin: 0 3px 14px;
@@ -1330,7 +1354,10 @@ textarea {
     height: 21px;
   }
   .prompt {
-    inset: 11% 4% calc(var(--field) + var(--pad) + 5%);
+    left: 4%;
+    right: 4%;
+    top: 11%;
+    bottom: calc(var(--field) + var(--pad) + 5%);
   }
   .prompt h1 {
     font-size: clamp(1.5rem, 6.9vw, 1.95rem);
@@ -1372,7 +1399,7 @@ textarea {
     width: 21px;
   }
   .controls {
-    margin-top: clamp(27px, 4.8svh, 46px);
+    margin-top: clamp(27px, calc(var(--view-unit) * 4.8), 46px);
     gap: 2px;
   }
   .side {
@@ -1409,7 +1436,7 @@ textarea {
     font-size: 0.9rem;
   }
   .toast {
-    bottom: calc(83px + env(safe-area-inset-bottom));
+    bottom: calc(83px + env(safe-area-inset-bottom, 0px));
   }
   .numbers {
     display: grid;
@@ -1477,7 +1504,8 @@ textarea {
     --card: clamp(
       308px,
       calc(
-        100svh - 314px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+        calc(var(--view-unit) * 100) - 314px - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px)
       ),
       386px
     );
@@ -1564,7 +1592,10 @@ textarea {
 /* Vocabulary preview. The same stack is retained when switching to recall. */
 .reading {
   position: absolute;
-  inset: 7% 6% 9%;
+  top: 7%;
+  left: 6%;
+  right: 6%;
+  bottom: 9%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1573,13 +1604,13 @@ textarea {
 }
 .reading .art {
   height: var(--art);
-  margin-bottom: clamp(8px, 1.5svh, 18px);
+  margin-bottom: clamp(8px, calc(var(--view-unit) * 1.5), 18px);
   flex-shrink: 1;
   min-height: 68px;
 }
 .reading h1 {
   font-family: "Segoe UI", Arial, sans-serif;
-  font-size: clamp(2.5rem, 5.5svh, 3.15rem);
+  font-size: clamp(2.5rem, calc(var(--view-unit) * 5.5), 3.15rem);
   font-weight: 720;
   line-height: 1.14;
   letter-spacing: -0.035em;
@@ -1606,7 +1637,7 @@ textarea {
 .definition {
   font-size: 1.38rem;
   font-weight: 600;
-  margin-top: clamp(12px, 2.3svh, 22px);
+  margin-top: clamp(12px, calc(var(--view-unit) * 2.3), 22px);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -1740,7 +1771,10 @@ textarea {
 }
 @media (max-width: 700px) {
   .reading {
-    inset: 12% 5% 10%;
+    top: 12%;
+    left: 5%;
+    right: 5%;
+    bottom: 10%;
   }
   .reading h1 {
     font-size: clamp(2.1rem, 10vw, 2.7rem);
@@ -1787,7 +1821,10 @@ textarea {
 }
 @media (max-width: 365px), (max-height: 735px) {
   .reading {
-    inset: 13% 5% 11%;
+    top: 13%;
+    left: 5%;
+    right: 5%;
+    bottom: 11%;
   }
   .reading .art {
     margin-bottom: 7px;

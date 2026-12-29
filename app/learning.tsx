@@ -1,3 +1,4 @@
+import { cancelVoice } from "./speech";
 import { useState, useRef, useEffect } from "react";
 import { Star, SkipBack, SkipForward, Volume2, ListChecks } from "lucide-react";
 import { Art } from "./art";
@@ -57,7 +58,7 @@ export function Learning({
       return;
     }
     if (n < 0 || n === at) return;
-    window.speechSynthesis?.cancel();
+    cancelVoice();
     setTarget(n);
     timer.current = window.setTimeout(
       () => {
@@ -193,6 +194,8 @@ export function Learning({
         </button>
         <div className="micSlot">
           <Recorder
+            candidates={words.map((item) => item.w)}
+            targetWord={word.w}
             key={at}
             label="跟读单词"
             disabled={target !== null}
